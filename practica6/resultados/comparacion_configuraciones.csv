@@ -1,0 +1,4 @@
+cantidad,semilla,chi_cuadrado,p_chi,ks_d,p_ks,decision_chi,decision_ks,coincidencias_python_java
+10000,12345,14.1600000000,0.116746464,0.0059602059,0.8685666387,No se rechaza H0,No se rechaza H0,10000/10000
+10000,54321,7.2340000000,0.6127709925,0.0074812205,0.6288035385,No se rechaza H0,No se rechaza H0,10000/10000
+1000,12345,4.1200000000,0.9033382401,0.0286424890,0.3800298298,No se rechaza H0,No se rechaza H0,1000/1000

@@ -1,0 +1,4 @@
+Muestra: 10000; semilla: 54321; alfa: 0.05
+Chi-cuadrado: estadístico=7.2340000000; gl=9; p=0.6127709925; No se rechaza H0
+KS: D+=0.0074812205; D-=0.0052381549; D=0.0074812205; p aproximado=0.6288035385; No se rechaza H0
+Coincidencias Python-Java: 10000/10000
