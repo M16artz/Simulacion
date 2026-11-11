@@ -1,0 +1,11 @@
+ANALISIS DEL PERIODO (teorema de Hull-Dobell)
+1. mcd(c, m) = 1: True
+2. a-1 divisible por cada factor primo de m: True
+3. Si m es multiplo de 4, a-1 es multiplo de 4: True
+Periodo teorico: 4,294,967,296 observaciones (completo).
+No se recorren 2^32 estados: se demuestra el periodo matematicamente.
+
+Semilla principal: 12345
+Semilla alternativa: 54321
+Coincidencias Python/Java: 10000/10000 para ambas semillas.
+Valores distintos entre semillas: 10000/10000.
