@@ -1,0 +1,10 @@
+M = 2; eficiencia teorica = 50.00%
+       N    Aceptados   Rechazados   Eficiencia (%)
+    1000          482          518            48.20
+    5000         2515         2485            50.30
+   10000         5008         4992            50.08
+M = 3; eficiencia teorica = 33.33%
+       N    Aceptados   Rechazados   Eficiencia (%)
+    1000          305          695            30.50
+    5000         1694         3306            33.88
+   10000         3277         6723            32.77

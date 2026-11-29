@@ -1,23 +1,78 @@
-# APE 7 — Estimación de π mediante Monte Carlo
+# Práctica 7 — Estimación de π mediante Monte Carlo
 
-## Alcance
-Se estima π mediante N pares `(x, y)` pseudoaleatorios en `[0, 1)`, comprobando si `x²+y² <= 1`, y utilizando `π ≈ 4·Nc/N`. Se calculan el error absoluto y el tiempo de ejecución para N = 1000, 10000, 100000 y 1000000 en Python y Java.
+Estimación de `π` con `N` pares `(x, y)` pseudoaleatorios en `[0, 1)`: se
+comprueba si `x² + y² <= 1` y se usa `π ≈ 4·Nc/N`. Se calculan el error absoluto
+y el tiempo de ejecución para `N = 1000, 10000, 100000, 1000000` en Python y
+Java, y se comparan ambos resultados.
 
-La guía no fija valores para el generador: se reutilizan los del APE anterior, `a=1664525`, `c=1013904223`, `m=2³²`, semilla `12345`. Para **cada** tamaño de muestra se reinicia la semilla en ambos programas, por lo que sus puntos y estimaciones deben coincidir. Los tiempos sí pueden variar, y son medidas individuales, no promedios.
+## 1. Requisitos previos
 
-## Estructura
-- `python/generador.py`: generador pseudoaleatorio LCG.
-- `python/simulacion.py`: modelo Monte Carlo y cálculo de medidas.
-- `python/principal.py`: ejecuta las cuatro muestras y exporta CSV.
-- `java/src/GeneradorCongruencial.java`: generador LCG.
-- `java/src/SimulacionMonteCarlo.java`: modelo Monte Carlo.
-- `java/src/Resultado.java`: datos de resultado.
-- `java/src/Principal.java`: ejecuta y exporta CSV.
-- `python/comparar.py`: comprueba resultados iguales, genera tabla y, si existe matplotlib, dos gráficas.
-- `resultados/`: CSV y gráficas de la ejecución.
+- **Python 3.10 o superior**.
+- **JDK 17 o superior**, con `javac` y `java` en el `PATH`.
+- `matplotlib` **opcional**, solo para las dos gráficas de la comparación (no
+  hay `requirements.txt` en esta práctica).
 
-## Ejecutar
-Desde la **raíz** `APE7_MonteCarlo`:
+```bash
+# Linux / macOS
+python3 --version
+javac -version
+java -version
+
+# Windows (PowerShell o CMD): si no existe "python", usa "py -3"
+python --version
+py -3 --version
+javac -version
+java -version
+```
+
+## 2. Crear y activar el entorno virtual
+
+Desde la carpeta `practica7` (la que contiene `python/`, `java/` y
+`resultados/`):
+
+**Linux / macOS:**
+
+```bash
+cd ~/Documents/Simulacion/practica7
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows (PowerShell):**
+
+```powershell
+cd $HOME\Documents\Simulacion\practica7
+py -3 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+**Windows (CMD):**
+
+```bat
+cd %USERPROFILE%\Documents\Simulacion\practica7
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+## 3. Instalar dependencias
+
+No hay dependencias obligatorias. Si quieres las gráficas de la comparación:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install matplotlib
+```
+
+El cálculo usa directamente las fórmulas: no se requieren NumPy ni Pandas, ni
+bibliotecas que automaticen Monte Carlo.
+
+## 4. Ejecutar la práctica completa
+
+Todos los comandos se ejecutan **desde la raíz de `practica7`** y con el entorno
+activado.
+
+**Linux / macOS:**
 
 ```bash
 python python/principal.py
@@ -26,26 +81,98 @@ java -cp java/bin Principal
 python python/comparar.py
 ```
 
-En Windows, si `python` no está reconocido, usar `py`.
+**Windows (PowerShell):**
 
-**Opcional para las gráficas**:
-```bash
-python -m pip install matplotlib
+```powershell
+python python\principal.py
+New-Item -ItemType Directory -Force java/bin | Out-Null
+$fuentes = Get-ChildItem java/src -Filter *.java | ForEach-Object FullName
+javac -d java/bin $fuentes
+java -cp java/bin Principal
+python python\comparar.py
 ```
 
-No se requieren NumPy ni Pandas para el cálculo: la guía los incluye como herramientas, pero las fórmulas se implementan directamente. No se usan bibliotecas que automaticen Monte Carlo.
+**Windows (CMD):**
 
-## Salidas
+```bat
+python python\principal.py
+mkdir java\bin
+javac -d java\bin java\src\*.java
+java -cp java\bin Principal
+python python\comparar.py
+```
+
+Si `python` no se reconoce en Windows, usa `py` (por ejemplo,
+`py python\principal.py`).
+
+### Qué hace cada comando
+
+1. `python/principal.py` genera los cuatro tamaños de muestra en Python y
+   escribe `resultados/python.csv`.
+2. `javac ...` compila las cuatro clases Java en `java/bin/`.
+3. `java -cp java/bin Principal` ejecuta la simulación Java y escribe
+   `resultados/java.csv`.
+4. `python/comparar.py` verifica que ambos CSV coincidan, genera
+   `resultados/comparacion.csv` y, si matplotlib está instalado, las gráficas.
+
+## 5. Salidas
+
 - `resultados/python.csv`
 - `resultados/java.csv`
-- `resultados/comparacion.csv`: N, π estimado, error absoluto, tiempo Python, tiempo Java.
+- `resultados/comparacion.csv`: N, π estimado, error absoluto, tiempo Python y
+  tiempo Java.
 - `resultados/error_por_muestra.png`
 - `resultados/tiempos_por_lenguaje.png`
 
-## Interpretación
-El error absoluto no necesariamente desciende en cada tamaño individual, aunque suele reducirse al crecer N. El error típico de Monte Carlo desciende aproximadamente con el orden `1/√N`. El costo computacional aumenta aproximadamente con N. Los tiempos dependen de equipo, carga del sistema, intérprete y JVM; no son comparables universalmente.
+Cada ejecución sobrescribe estos archivos.
 
-## Entregables pendientes del estudiante
-La guía también solicita análisis de las ocho preguntas de resultados, preguntas de control, conclusiones, evidencias y video de demostración. El archivo `GUIA_ANALISIS.md` incluye los resultados observados y respuestas orientativas a partir de la ejecución local; los tiempos definitivos para el informe se deben medir en el equipo del estudiante.
+## 6. Salir del entorno
 
-**Nota sobre la guía:** la rúbrica menciona M/M/1, pero todo el procedimiento y los objetivos corresponden a la estimación de π por Monte Carlo. No se implementó M/M/1.
+```bash
+deactivate
+```
+
+## 7. Estructura y parámetros
+
+- `python/generador.py`: generador pseudoaleatorio LCG.
+- `python/simulacion.py`: modelo Monte Carlo y cálculo de medidas.
+- `python/principal.py`: ejecuta las cuatro muestras y exporta CSV.
+- `java/src/GeneradorCongruencial.java`: generador LCG.
+- `java/src/SimulacionMonteCarlo.java`: modelo Monte Carlo.
+- `java/src/Resultado.java`: datos de resultado.
+- `java/src/Principal.java`: ejecuta y exporta CSV.
+- `python/comparar.py`: comprueba resultados, genera tabla y gráficas.
+
+La guía no fija valores para el generador: se reutilizan los de la Práctica 6,
+`a=1664525`, `c=1013904223`, `m=2^32`, semilla `12345`. Para **cada** tamaño de
+muestra se reinicia la semilla en ambos programas, por lo que sus puntos y
+estimaciones deben coincidir. Los tiempos sí pueden variar: son medidas
+individuales, no promedios.
+
+## 8. Interpretación
+
+El error absoluto no necesariamente desciende en cada tamaño individual,
+aunque suele reducirse al crecer N. El error típico de Monte Carlo desciende
+aproximadamente con el orden `1/√N`. El costo computacional aumenta
+aproximadamente con N. Los tiempos dependen del equipo, la carga del sistema,
+el intérprete y la JVM; no son comparables universalmente.
+
+## 9. Entregables pendientes del estudiante
+
+La guía también solicita análisis de las ocho preguntas de resultados,
+preguntas de control, conclusiones, evidencias y video de demostración. El
+archivo `GUIA_ANALISIS.md` incluye los resultados observados y respuestas
+orientativas a partir de la ejecución local; los tiempos definitivos para el
+informe se deben medir en el equipo del estudiante.
+
+> **Nota sobre la guía:** la rúbrica menciona M/M/1, pero todo el procedimiento
+> y los objetivos corresponden a la estimación de π por Monte Carlo. No se
+> implementó M/M/1.
+
+## 10. Solución de problemas
+
+- **`javac`/`java` no reconocidos**: instala JDK 17+ y agrégalo al `PATH`.
+- **`comparar.py` dice que los resultados no coinciden**: ejecuta primero los
+  dos programas con la misma semilla y comprueba que ambos CSV existan.
+- **No se generan las PNG**: instala matplotlib y vuelve a ejecutar
+  `python python/comparar.py`; la tabla CSV se genera igual sin esa dependencia.

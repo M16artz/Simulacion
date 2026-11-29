@@ -20,11 +20,16 @@ practica1/
 
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior** (Preferible Python 3.14).
+- **Python 3.10 o superior** (preferiblemente Python 3.14).
 - Comprobar la instalación:
 
 ```bash
+# Linux / macOS
 python3 --version
+
+# Windows (PowerShell o CMD): si "python" no existe, usa "py -3"
+python --version
+py -3 --version
 ```
 
 ---
@@ -40,6 +45,16 @@ cd ~/Documents/Simulacion/practica1
 python3 -m venv .venv
 ```
 
+En Windows, desde `practica1`:
+
+```powershell
+py -3 -m venv .venv
+```
+
+> Si en el repositorio ya existe una carpeta `venv/` de ejecuciones anteriores,
+> puedes reutilizarla activando `venv\Scripts\Activate.ps1` (Windows) o
+> `source venv/bin/activate` (Linux) en lugar de crear `.venv`.
+
 ### Activar el entorno virtual
 
 **Linux / macOS:**
@@ -52,6 +67,12 @@ source .venv/bin/activate
 
 ```powershell
 .venv\Scripts\Activate.ps1
+```
+
+Si PowerShell bloquea el script con un error de *ExecutionPolicy*, ejecuta antes:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
 **Windows (CMD):**

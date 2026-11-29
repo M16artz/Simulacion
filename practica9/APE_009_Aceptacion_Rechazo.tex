@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{helvet}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{microtype}
+\emergencystretch=2em
+\renewcommand{\familydefault}{\sfdefault}
+\geometry{a4paper,left=3cm,right=3cm,top=2.35cm,bottom=2.35cm,headheight=1.9cm,headsep=0.45cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\IfFileExists{reporte_tecnico_overleaf_logo.png}{\includegraphics[height=1.35cm]{reporte_tecnico_overleaf_logo.png}}{\small Universidad Nacional de Loja}}
+\fancyhead[R]{\small FEIRNNR -- Carrera de Computación}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\titleformat{\section}{\bfseries\fontsize{15}{17}\selectfont}{\thesection.}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.0ex}{0.3ex}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,showstringspaces=false,columns=fullflexible}
+\hypersetup{hidelinks}
+
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+{\bfseries\fontsize{21}{24}\selectfont Reporte Técnico de Actividades\\ Práctico-Experimentales Nro. 009\par}
+\vspace{0.25cm}
+{\large Generación de variables aleatorias mediante el método de aceptación-rechazo de Von Neumann}
+\end{center}
+
+\section{Datos de Identificación del Estudiante y la Práctica}
+\begin{tabularx}{\textwidth}{|L{0.43\textwidth}|Y|}\hline
+\textbf{Nombre del estudiante(s)} & Miguel Alejandro Armas Ordóñez \\ \hline
+\textbf{Asignatura} & Simulación \\ \hline
+\textbf{Ciclo} & 5 \\ \hline
+\textbf{Unidad} & U2: Generación de números pseudoaleatorios y generación de variables aleatorias \\ \hline
+\textbf{Resultado de aprendizaje} & R2. Interpreta los resultados de una simulación, bajo los principios de solidaridad, transparencia, responsabilidad y honestidad. \\ \hline
+\textbf{Práctica Nro.} & 009 \\ \hline
+\textbf{Título de la Práctica} & Generación de variables aleatorias mediante el método de aceptación-rechazo de Von Neumann \\ \hline
+\textbf{Nombre del Docente} & José O. Guamán Q. \\ \hline
+\textbf{Fecha} & 26 y 27 de noviembre de 2026 \\ \hline
+\textbf{Horario} & Jueves 10h30--11h30; viernes 07h30--09h30 \\ \hline
+\textbf{Lugar} & Aula \\ \hline
+\textbf{Tiempo planificado en el Sílabo} & 3 horas \\ \hline
+\end{tabularx}
+
+
+\section{Objetivo(s) de la Práctica}
+Implementar y analizar el método de aceptación-rechazo de Von Neumann para generar variables aleatorias de una distribución objetivo mediante una distribución propuesta en Python. Los objetivos específicos son comprender sus condiciones matemáticas, implementar el algoritmo, generar muestras, visualizar aceptados y rechazados, calcular la eficiencia y analizar la influencia de la propuesta.
+\section{Materiales, Reactivos, Equipos y Herramientas}
+Se empleó Python 3, NumPy para generar números pseudoaleatorios y Matplotlib para construir las gráficas. La implementación se organiza en módulos ejecutables desde terminal; no requiere SciPy porque las densidades solicitadas son expresiones elementales. No se implementó Java, dado que el objetivo de la guía especifica Python.
+\section{Procedimiento / Metodología Ejecutada}
+\subsection*{Fundamento matemático}
+La distribución objetivo es $f(x)=2x$ y la propuesta es $g(x)=1$, ambas en $0\leq x\leq1$ y nulas fuera de dicho intervalo. La propuesta debe cubrir el soporte de la objetivo y existir una constante $M$ tal que $f(x)\leq Mg(x)$. Para este caso:
+\begin{equation} M=\max_{0\leq x\leq1}\frac{f(x)}{g(x)}=2.\end{equation}
+Se generan independientemente $X\sim U(0,1)$ y $U\sim U(0,1)$. Se acepta el candidato si
+\begin{equation}U\leq\frac{f(X)}{Mg(X)}=X.\end{equation}
+La probabilidad total de aceptación es $\int_0^1 g(x)f(x)/(Mg(x))\,dx=1/M$. La densidad condicional de los candidatos aceptados es por tanto $f(x)$. La eficiencia experimental y teórica son:
+\begin{equation} E=\frac{N_A}{N_G}\times100,\qquad E_T=\frac{100}{M}.\end{equation}
+Para la actividad complementaria se utiliza $f(x)=3x^2$, la misma propuesta uniforme, $M=3$ y el criterio $U\leq X^2$. La eficiencia teórica es $33.33\%$.
+\subsection*{Organización modular}
+La capa de dominio contiene las densidades, el criterio y los resultados del algoritmo; infraestructura crea el generador; aplicación coordina los experimentos; presentación muestra los conteos y construye los histogramas y diagramas de dispersión. Los identificadores se encuentran en español. Se fijó la semilla 42 para reproducibilidad y 30 intervalos para los histogramas, decisiones no especificadas en la guía.
+\subsection*{Algoritmo implementado}
+Se ejecutó un ciclo de exactamente $N$ candidatos para cada tamaño indicado. No se repitió hasta alcanzar $N$ aceptados, porque la guía solicita un número fijo de candidatos. El siguiente fragmento representa el núcleo del algoritmo:
+\begin{lstlisting}[language=Python]
+for indice in range(cantidad):
+    x = generador.random()
+    u = generador.random()
+    candidatos[indice] = x
+    uniformes[indice] = u
+    aceptados[indice] = u <= razon_aceptacion(x, constante)
+\end{lstlisting}
+Se conservaron los pares $(X,U)$ para representar los candidatos aceptados y rechazados. Los histogramas se normalizaron por densidad para compararlos con las curvas teóricas. Se ejecutaron los tres tamaños de la guía también para la actividad complementaria, como decisión de implementación para facilitar la comparación.
+\section{Resultados}
+Los datos que siguen provienen de una ejecución del código adjunto en el entorno de comprobación, no de una ejecución local del estudiante.
+\subsection*{Distribución objetivo $f(x)=2x$}
+\begin{table}[H]\centering\small\caption{Resultados experimentales para $M=2$.}\begin{tabular}{rrrr}\toprule Candidatos & Aceptados & Rechazados & Eficiencia (\%) \\ \midrule
+1000 & 482 & 518 & 48.20 \\
+5000 & 2515 & 2485 & 50.30 \\
+10000 & 5008 & 4992 & 50.08 \\
+\bottomrule\end{tabular}\end{table}
+La eficiencia teórica es 50.00\%. Para 10\,000 candidatos se obtuvo una eficiencia de 50.08\%, con una diferencia absoluta de 0.08 puntos porcentuales respecto a la teoría. Los conteos aceptados y rechazados suman el número total de candidatos en cada ensayo.
+\begin{figure}[H]\centering\IfFileExists{aceptacion_m2.png}{\includegraphics[width=0.87\textwidth]{aceptacion_m2.png}}{\fbox{Gráfica pendiente}}\caption{Histogramas y clasificación de candidatos para $M=2$.}\end{figure}
+\subsection*{Actividad complementaria: $f(x)=3x^2$}
+\begin{table}[H]\centering\small\caption{Resultados experimentales para $M=3$.}\begin{tabular}{rrrr}\toprule Candidatos & Aceptados & Rechazados & Eficiencia (\%) \\ \midrule
+1000 & 305 & 695 & 30.50 \\
+5000 & 1694 & 3306 & 33.88 \\
+10000 & 3277 & 6723 & 32.77 \\
+\bottomrule\end{tabular}\end{table}
+La eficiencia teórica es 33.33\%. Para 10\,000 candidatos se obtuvo una eficiencia de 32.77\%, con una diferencia absoluta de 0.56 puntos porcentuales respecto a la teoría. Los conteos aceptados y rechazados suman el número total de candidatos en cada ensayo.
+\begin{figure}[H]\centering\IfFileExists{aceptacion_m3.png}{\includegraphics[width=0.87\textwidth]{aceptacion_m3.png}}{\fbox{Gráfica pendiente}}\caption{Histogramas y clasificación de candidatos para $M=3$.}\end{figure}
+
+\subsection*{Análisis de las gráficas y eficiencia}
+Para $f(x)=2x$, la densidad crece linealmente: los valores cercanos a uno tienen mayor densidad que los cercanos a cero. En el diagrama de dispersión los puntos aceptados se encuentran bajo la recta $U=X$ y los rechazados encima. Para $f(x)=3x^2$, el histograma presenta una concentración más pronunciada hacia uno y la frontera de aceptación es la parábola $U=X^2$. Esta región ocupa un tercio del cuadrado unitario, frente a la mitad del primer caso. Por ello se espera una menor eficiencia con la segunda objetivo, manteniendo la propuesta uniforme.
+Al aumentar el número de candidatos, se dispone de más observaciones y se espera menor variabilidad relativa de la eficiencia y del histograma. Esto no garantiza una reducción monótona del error en cada ensayo. La comparación cambia la distribución objetivo y conserva la propuesta; por tanto, no constituye un experimento aislado con diferentes propuestas para una misma objetivo. Teóricamente, una propuesta más próxima a la objetivo puede reducir $M$ y mejorar la eficiencia si se mantiene la condición de envolvente. No se realizó una prueba formal de ajuste, ya que no es solicitada.
+\section{Preguntas de Control}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\item \textbf{¿Cuál es el fundamento matemático del método de aceptación-rechazo de Von Neumann?} Consiste en generar candidatos de una distribución conocida y aceptarlos con una probabilidad proporcional a la relación entre la densidad objetivo y la propuesta. De esta manera, los valores aceptados siguen la distribución que se quiere generar.
+\item \textbf{¿Por qué es necesario utilizar una constante $M$?} Porque permite asegurar que la densidad objetivo no supere a $Mg(x)$ y que la probabilidad de aceptación se mantenga entre cero y uno.
+\item \textbf{¿Qué representa la variable aleatoria uniforme $U$?} Es un número independiente del candidato que utilizo para decidir si se acepta o rechaza, comparándolo con $f(X)/(Mg(X))$.
+\item \textbf{¿Por qué algunos candidatos generados son rechazados?} Porque su número uniforme supera el criterio de aceptación. Este filtro es necesario para que los candidatos conservados tengan la distribución objetivo y no la propuesta.
+\item \textbf{¿Qué relación existe entre $M$ y la eficiencia?} La eficiencia teórica es $1/M$ como proporción. Cuanto mayor sea $M$, menor será la probabilidad de aceptar un candidato.
+\item \textbf{¿Qué consecuencias tiene seleccionar una propuesta muy diferente de la objetivo?} Puede requerir una constante mayor y producir más rechazos, aumentando el costo computacional. Si no cubre el soporte de la objetivo o no existe una envolvente finita, el método no es válido con esa propuesta.
+\item \textbf{¿Qué sucede con la precisión cuando se incrementa el número de muestras?} En general mejora la aproximación al comportamiento teórico y disminuye la variabilidad del estimador de eficiencia, aunque no necesariamente en cada ejecución.
+\item \textbf{¿Cuándo conviene utilizar aceptación-rechazo en lugar de la transformada inversa?} Cuando la inversa de la acumulada es difícil de calcular, pero se puede evaluar la densidad y encontrar una propuesta fácil de generar con una envolvente adecuada.
+\end{enumerate}
+\section{Conclusiones}
+El algoritmo de aceptación-rechazo permite obtener muestras de las dos densidades objetivo solicitadas utilizando candidatos uniformes y un criterio probabilístico. La región de aceptación y la eficiencia teórica se relacionan directamente con la constante $M$. Los resultados experimentales permiten contrastar las eficiencias esperadas del 50\% y 33.33\%, mientras que las gráficas representan la forma creciente de ambas densidades. La separación modular permite distinguir la generación, las reglas matemáticas y la visualización.
+\section{Recomendaciones}
+Se recomienda verificar la condición de envolvente antes de aplicar el método, documentar la semilla cuando se necesite reproducibilidad y utilizar histogramas normalizados al comparar densidades. Conviene conservar los resultados y las gráficas de la ejecución local para evidenciar el desarrollo de la práctica.
+\section{Bibliografía / Referencias}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*]
+\item J. O. Guamán Q., \emph{Guía de Actividades Práctico-Experimentales Nro. 009}, Universidad Nacional de Loja, noviembre de 2026.
+\item \emph{Diapositivas semana 9}, referencia indicada por la guía.
+\item NumPy, documentación. \url{https://numpy.org/doc/}
+\item Matplotlib, documentación. \url{https://matplotlib.org/stable/}
+\end{enumerate}
+\section{Anexos}
+Código fuente modular y gráficas adjuntos al proyecto. Enlaces de video y repositorio: pendientes de incorporar si corresponde.
+\section{Declaración de uso de Inteligencia Artificial}
+Se utilizó ChatGPT para generar y organizar el código, ejecutar una comprobación, producir las gráficas y redactar el reporte en LaTeX. Los resultados corresponden a la ejecución de comprobación con semilla 42. El estudiante debe revisar el código, interpretar las gráficas y verificar los resultados en su entorno.
+\section{Prompts Usados}
+\begin{enumerate}[leftmargin=*]
+\item Solicitud de código Python siguiendo Clean Code, separación modular por capas, identificadores en español y exclusivamente los requerimientos de la guía (instrucciones de la práctica anterior reutilizadas).
+\item Solicitud del APE resuelto en el formato LaTeX anterior.
+\item \textit{Ahora las mismas instrucciones para la práctica 9.}
+\end{enumerate}
+\end{document}

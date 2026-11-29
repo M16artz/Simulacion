@@ -1,11 +1,157 @@
-# APE 5 — Generador Congruencial Lineal (Python + Java)
+# Práctica 5 — Generador congruencial lineal (Python + Java)
 
-Práctica de Simulación, quinto ciclo de Computación, UNL. Se toma como base la guía de práctica N.º 05. Implementa **X(n+1) = (a X(n) + c) mod m** y **U(n)=X(n)/m**, con **a=1664525**, **c=1013904223**, **m=2^32** y **X0=12345**. Se generan 10 000 observaciones, comparan ambas implementaciones, visualizan resultados, comprueba el período y repite con otra semilla.
+Implementación de **X(n+1) = (a·X(n) + c) mod m** y **U(n) = X(n)/m**, con
+`a=1664525`, `c=1013904223`, `m=2^32` y `X0=12345`. Se generan 10 000
+observaciones, se comparan ambas implementaciones, se visualizan los resultados,
+se comprueba el período y se repite con otra semilla.
 
-## Estructura (sin sobreingeniería)
+## 1. Requisitos previos
+
+- **Python 3.10 o superior**.
+- **JDK 17 o superior**, con `javac` y `java` disponibles en el `PATH` (el
+  script Python compila y ejecuta Java automáticamente).
+- `matplotlib` solo para las gráficas; los cálculos y CSV no requieren paquetes
+  externos.
+
+Comprueba las herramientas:
+
+```bash
+# Linux / macOS
+python3 --version
+javac -version
+java -version
+
+# Windows (PowerShell o CMD): si no existe "python", usa "py -3"
+python --version
+py -3 --version
+javac -version
+java -version
+```
+
+## 2. Crear y activar el entorno virtual
+
+Desde la carpeta `practica5` (la que contiene `python/`, `java/` y
+`resultados/`):
+
+**Linux / macOS:**
+
+```bash
+cd ~/Documents/Simulacion/practica5
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows (PowerShell):**
+
+```powershell
+cd $HOME\Documents\Simulacion\practica5
+py -3 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+**Windows (CMD):**
+
+```bat
+cd %USERPROFILE%\Documents\Simulacion\practica5
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Si ya existe `venv/` de ejecuciones anteriores, actívalo
+(`source venv/bin/activate` o `venv\Scripts\Activate.ps1`) en lugar de crear
+`.venv`.
+
+## 3. Instalar dependencias
+
+Con el entorno activado, desde `practica5`:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r python/requirements.txt
+```
+
+En Linux, si `python` no existe fuera del entorno, usa `python3 -m pip ...`.
+
+## 4. Ejecutar la práctica completa
+
+Desde **la raíz de `practica5`**, con el entorno activado:
+
+```bash
+python python/principal.py
+```
+
+El script compila Java, ejecuta ambas versiones con semilla `12345` y 10 000
+datos, compara las 10 000 observaciones, guarda la tabla de las primeras 20,
+repite con la semilla `54321`, verifica el período mediante Hull-Dobell y crea
+tres gráficas. Todo queda en `resultados/`.
+
+Opciones:
+
+```bash
+# Sin gráficas (si no se instaló matplotlib)
+python python/principal.py --sin-graficas
+
+# Cambiar semilla y cantidad (mínimo 20)
+python python/principal.py --semilla 777 --cantidad 10000
+
+# Cambiar la carpeta de salida
+python python/principal.py --resultados resultados
+```
+
+Si se usa `54321` como semilla principal, la alternativa es `12345`. Los nombres
+`python_10000.csv` y `java_10000.csv` se conservan aunque cambies `--cantidad`.
+
+## 5. Ejecutar Java de manera independiente
+
+Los argumentos son `semilla cantidad ruta_csv`. Desde la raíz de `practica5`:
+
+**Linux / macOS:**
+
+```bash
+mkdir -p java/bin
+javac -encoding UTF-8 -d java/bin \
+  java/src/ape5/generador/GeneradorCongruencial.java \
+  java/src/ape5/analisis/ExportadorCsv.java \
+  java/src/ape5/aplicacion/Principal.java
+java -cp java/bin ape5.aplicacion.Principal 12345 10000 resultados/java_10000.csv
+```
+
+**Windows (PowerShell):**
+
+```powershell
+New-Item -ItemType Directory -Force java/bin | Out-Null
+javac -encoding UTF-8 -d java/bin java/src/ape5/generador/GeneradorCongruencial.java java/src/ape5/analisis/ExportadorCsv.java java/src/ape5/aplicacion/Principal.java
+java -cp java/bin ape5.aplicacion.Principal 12345 10000 resultados/java_10000.csv
+```
+
+**Windows (CMD):**
+
+```bat
+mkdir java\bin
+javac -encoding UTF-8 -d java\bin java\src\ape5\generador\GeneradorCongruencial.java java\src\ape5\analisis\ExportadorCsv.java java\src\ape5\aplicacion\Principal.java
+java -cp java\bin ape5.aplicacion.Principal 12345 10000 resultados\java_10000.csv
+```
+
+## 6. Ejecutar las pruebas Python
+
+Desde `practica5/python` (los tests importan los módulos de esa carpeta):
+
+```bash
+cd python
+python -m unittest discover -s pruebas -v
+```
+
+## 7. Salir del entorno
+
+```bash
+deactivate
+```
+
+## 8. Estructura del proyecto
 
 ```text
-APE5_LCG/
+practica5/
 ├── python/
 │   ├── principal.py                 # Orquesta la práctica y ejecuta Java
 │   ├── generador/congruencial.py    # Algoritmo LCG y parámetros
@@ -18,72 +164,13 @@ APE5_LCG/
 │   ├── generador/GeneradorCongruencial.java
 │   ├── analisis/ExportadorCsv.java
 │   └── aplicacion/Principal.java
-└── resultados/                     # Archivos generados
+└── resultados/                      # Archivos generados
 ```
 
-Las clases y funciones usan nombres en español; se mantienen las convenciones de cada lenguaje. No se añaden interfaces, patrones o dependencias innecesarias.
+Las clases y funciones usan nombres en español y las convenciones de cada
+lenguaje. No se añaden interfaces, patrones ni dependencias innecesarias.
 
-## Requisitos
-
-- Python 3.10 o superior.
-- JDK 17 o superior (`javac` y `java` disponibles en PATH).
-- `matplotlib` solo para gráficas (los cálculos y CSV no requieren paquetes externos).
-
-## Ejecución completa
-
-Desde la carpeta `APE5_LCG`:
-
-```bash
-python -m pip install -r python/requirements.txt
-python python/principal.py
-```
-
-En algunas distribuciones de Linux es necesario `python3` y `python3 -m pip`.
-
-El comando **compila Java**, ejecuta ambas versiones con semilla 12345 y 10000 datos, **compara las 10 000 observaciones**, guarda la tabla de las primeras 20, repite con semilla 54321, verifica el período mediante Hull-Dobell y crea tres gráficas. Los archivos están en `resultados/`.
-
-Ejecutar sin gráficas, si no se instaló matplotlib:
-
-```bash
-python python/principal.py --sin-graficas
-```
-
-Cambiar la semilla principal y número de observaciones (mínimo 20 en la práctica completa):
-
-```bash
-python python/principal.py --semilla 777 --cantidad 10000
-```
-
-Si se usa la semilla alternativa 54321 como principal, la otra semilla es 12345. Los nombres `python_10000.csv` y `java_10000.csv` se mantienen aunque se cambie `--cantidad`.
-
-## Ejecutar Java de manera independiente
-
-Linux/macOS (desde la carpeta raíz):
-
-```bash
-mkdir -p java/bin
-javac -encoding UTF-8 -d java/bin java/src/ape5/generador/GeneradorCongruencial.java java/src/ape5/analisis/ExportadorCsv.java java/src/ape5/aplicacion/Principal.java
-java -cp java/bin ape5.aplicacion.Principal 12345 10000 resultados/java_10000.csv
-```
-
-Windows PowerShell (desde la carpeta raíz):
-
-```powershell
-New-Item -ItemType Directory -Force java/bin | Out-Null
-javac -encoding UTF-8 -d java/bin java/src/ape5/generador/GeneradorCongruencial.java java/src/ape5/analisis/ExportadorCsv.java java/src/ape5/aplicacion/Principal.java
-java -cp java/bin ape5.aplicacion.Principal 12345 10000 resultados/java_10000.csv
-```
-
-## Ejecutar pruebas Python
-
-Desde `APE5_LCG`:
-
-```bash
-cd python
-python -m unittest discover -s pruebas -v
-```
-
-## Archivos de salida
+## 9. Archivos de salida
 
 | Archivo | Contenido |
 | --- | --- |
@@ -99,24 +186,55 @@ python -m unittest discover -s pruebas -v
 | `comparacion_semillas.png` | Comparación gráfica de dos semillas. |
 | `analisis.txt` | Prueba del período y resumen. |
 
-**Convención de índice:** X0 es la semilla, y las 10 000 observaciones empiezan en X1. **Comparación:** se exige igualdad exacta de los enteros Xn e índices y tolerancia de 10^-11 en valores normalizados (se guardan 12 decimales). **Java usa `long`**, porque el módulo 2^32 y el producto sobrepasan el rango de `int`.
+**Convención de índice:** X0 es la semilla y las 10 000 observaciones empiezan
+en X1. **Comparación:** se exige igualdad exacta de los enteros Xn y los índices,
+y tolerancia de `10^-11` en los valores normalizados (se guardan 12 decimales).
+Java usa `long`, porque el módulo `2^32` y el producto sobrepasan el rango de
+`int`.
 
-## Análisis del período
+## 10. Análisis del período
 
-El **teorema de Hull-Dobell** establece que un LCG mixto tiene período completo m si: (1) `mcd(c,m)=1`; (2) cada factor primo de `m` divide `a-1`; (3) si `m` es múltiplo de 4, `a-1` también. Aquí: `c` es impar, el único factor primo de `2^32` es `2`, y `a-1=1 664 524` es divisible por 4. Se cumplen todas las condiciones. Por eso, el **período teórico es 2^32 = 4 294 967 296 estados**, para cualquier semilla válida. **No significa que hayamos recorrido 4 294 967 296 valores en el experimento**: aquí se generan 10 000 y se justifica el período matemáticamente.
+El **teorema de Hull-Dobell** establece que un LCG mixto tiene período completo
+`m` si: (1) `mcd(c,m)=1`; (2) cada factor primo de `m` divide `a-1`; (3) si `m`
+es múltiplo de 4, `a-1` también. Aquí: `c` es impar, el único factor primo de
+`2^32` es `2` y `a-1=1 664 524` es divisible por 4. Se cumplen todas las
+condiciones, por lo que el **período teórico es
+2^32 = 4 294 967 296 estados** para cualquier semilla válida. No significa que
+el experimento recorra esos 4 294 967 296 valores: aquí se generan 10 000 y el
+período se justifica matemáticamente.
 
-## Conclusiones para la práctica
+## 11. Conclusiones para la práctica
 
-1. Con los mismos parámetros y semilla, Python y Java deben producir exactamente los mismos estados enteros: el LCG es determinista.
-2. La normalización produce valores dentro de [0, 1), pero ser pseudoaleatorio no es equivalente a ser aleatorio verdadero.
-3. Cambiar X0 modifica la secuencia observada; el período completo no cambia mientras se mantengan a, c y m.
-4. Con parámetros inadecuados, el generador puede repetir estados prematuramente o presentar patrones no deseados.
-5. Reproducir el resultado en dos lenguajes ayuda a identificar errores de implementación y manejo de tipos enteros.
+1. Con los mismos parámetros y semilla, Python y Java producen exactamente los
+   mismos estados enteros: el LCG es determinista.
+2. La normalización produce valores en `[0, 1)`, pero ser pseudoaleatorio no es
+   equivalente a ser aleatorio verdadero.
+3. Cambiar X0 modifica la secuencia observada; el período completo no cambia
+   mientras se mantengan `a`, `c` y `m`.
+4. Con parámetros inadecuados, el generador puede repetir estados prematuramente
+   o presentar patrones no deseados.
+5. Reproducir el resultado en dos lenguajes ayuda a identificar errores de
+   implementación y de manejo de tipos enteros.
 
-## Preguntas de control
+## 12. Preguntas de control
 
-- **¿Qué significa pseudoaleatorio?** Una secuencia calculada de modo determinista que presenta algunas características parecidas a las de una secuencia aleatoria.
-- **¿Qué función cumple la semilla?** Determina el estado inicial X0 y, por ello, la secuencia concreta generada.
-- **¿Qué significa período?** Número de pasos antes de que vuelva a repetirse un estado y, por consiguiente, la secuencia.
-- **¿Qué ocurre con parámetros inadecuados?** Puede reducirse el período y producir patrones o correlaciones fuertes.
-- **¿Qué ventaja tiene implementarlo en dos lenguajes?** Permite verificar que el algoritmo y sus resultados son reproducibles e independientes del lenguaje.
+- **¿Qué significa pseudoaleatorio?** Una secuencia calculada de modo
+  determinista que presenta algunas características parecidas a las de una
+  secuencia aleatoria.
+- **¿Qué función cumple la semilla?** Determina el estado inicial X0 y, por
+  ello, la secuencia concreta generada.
+- **¿Qué significa período?** Número de pasos antes de que vuelva a repetirse un
+  estado y, por consiguiente, la secuencia.
+- **¿Qué ocurre con parámetros inadecuados?** Puede reducirse el período y
+  producir patrones o correlaciones fuertes.
+- **¿Qué ventaja tiene implementarlo en dos lenguajes?** Permite verificar que
+  el algoritmo y sus resultados son reproducibles e independientes del lenguaje.
+
+## 13. Solución de problemas
+
+- **`javac: command not found`**: instala un JDK 17 o superior y agrégalo al
+  `PATH`; la práctica completa necesita compilar Java.
+- **`ModuleNotFoundError: No module named 'matplotlib'`**: instala
+  `python/requirements.txt` o usa `--sin-graficas`.
+- **Las gráficas no aparecen**: en entornos sin escritorio usa `--sin-graficas`;
+  los CSV y `analisis.txt` se generan igual.
