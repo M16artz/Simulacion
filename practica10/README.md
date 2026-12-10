@@ -36,7 +36,7 @@ Ahí están `N`, `SEMILLA`, `INTERVALOS`, las constantes del generador (`LCG_A`,
 parámetros de las nueve distribuciones con su justificación, además de los valores del estudio del
 tamaño de la muestra (`TAMANOS_CONVERGENCIA`, `REPETICIONES`).
 
-Antes de empezar, el programa revisa los valores (`validar()`). Si alguno no sirve, dice cuál y termina.
+Antes de empezar, el programa revisa los valores (`validar()`). Si hay valores inválidos, lanza un `ValueError` con los problemas. El controlador los muestra en la consola y termina.
 
 ## Estructura
 
@@ -48,6 +48,7 @@ practica10-distribuciones/
 ├── python/
 │   ├── main.py
 │   ├── modelo/
+│   │   ├── simulador.py        fachada del modelo y resultados de la simulación
 │   │   ├── parametros.py       todos los valores configurables y su validación
 │   │   ├── generador_lcg.py    generador congruencial lineal
 │   │   ├── distribucion.py     las nueve distribuciones: generación, densidad y valores teóricos
@@ -65,7 +66,52 @@ practica10-distribuciones/
 └── graficas/
 ```
 
-El flujo es `main → controlador → modelo → vista`.
+## Diagrama arquitectónico
+
+`Simulador` es el único punto de entrada al modelo. Primero valida la configuración y, si es válida,
+devuelve al controlador las muestras, los histogramas y el estudio de convergencia. Las flechas
+punteadas desde Parámetros indican qué componentes reciben la configuración.
+
+```mermaid
+flowchart TD
+    A["Usuario"] --> B["python/main.py"] --> C["Controlador"]
+    subgraph M["Modelo"]
+        F["Simulador"]
+        P["Parámetros y validación"]
+        L["Generador LCG"]
+        D["Nueve distribuciones"]
+        S["Muestras y estadísticas"]
+        H["Histogramas"]
+        E["Estudio de convergencia"]
+        R["Resultado de simulación"]
+        F --> P
+        P -.->|"Semilla y constantes"| L
+        P -.->|"Parámetros de las distribuciones"| D
+        P -.->|"Tamaños, réplicas y configuración LCG"| E
+        L -->|"Números pseudoaleatorios"| D
+        D --> S
+        S --> H
+        D -->|"Distribuciones para repetir el muestreo"| E
+        S --> R
+        H --> R
+        E --> R
+    end
+    C -->|"Ejecutar simulación"| F
+    R -->|"Resultados"| C
+    P -.->|"ValueError propagado por Simulador"| C
+
+    subgraph V["Vista"]
+        T["Consola"] --> T1[/"Tablas o errores en terminal"/]
+        X["Exportación CSV"] --> X1[("resultados/ · 3 CSV")]
+        G["Guardar gráficas"] --> G1[("graficas/ · 11 PNG")]
+        W["Mostrar gráficas con plt.show()"] --> W1[/"Ventanas de Matplotlib"/]
+    end
+    C -->|"1. Imprimir tablas"| T
+    C -->|"2. Exportar CSV"| X
+    C -->|"3. Guardar PNG"| G
+    C -->|"4. Abrir ventanas"| W
+    C -.->|"Si falla la validación, mostrar el error y terminar"| T
+```
 
 ## Cómo se genera cada distribución
 

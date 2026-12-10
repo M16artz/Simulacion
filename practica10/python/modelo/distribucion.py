@@ -3,7 +3,7 @@
 # Todas usan los números uniformes U del generador congruencial (GeneradorLCG).
 import math
 
-from modelo import parametros as p
+from modelo import parametros
 
 
 class Conteo:
@@ -62,9 +62,9 @@ def normal_estandar(gen, conteo):
 # ---------------------------------------------------------------- las nueve distribuciones
 
 # 1. Uniforme(a, b): todos los valores entre a y b son igual de probables
-def crear_uniforme():
-    a = p.UNIFORME_A
-    b = p.UNIFORME_B
+def crear_uniforme(configuracion=parametros):
+    a = configuracion.UNIFORME_A
+    b = configuracion.UNIFORME_B
 
     # f(x) = 1 / (b - a) dentro del intervalo, 0 fuera
     def densidad(x):
@@ -88,9 +88,9 @@ def crear_uniforme():
 #   M es el valor más alto de f, que está en la moda: M = f(moda), moda = (alfa - 1) / (alfa + beta - 2).
 #   Regla: U <= f(x) / (M · g(x)); como g(x) = 1 queda U <= f(x) / M.
 #   Eficiencia teórica: 1/M (con alfa = 2, beta = 5 da M = 2,4576 y 40,69 %).
-def crear_beta():
-    alfa = p.BETA_ALFA
-    beta = p.BETA_BETA
+def crear_beta(configuracion=parametros):
+    alfa = configuracion.BETA_ALFA
+    beta = configuracion.BETA_BETA
     # B es la constante que hace que el área bajo f sea 1: B = Γ(alfa)·Γ(beta) / Γ(alfa + beta)
     b = math.gamma(alfa) * math.gamma(beta) / math.gamma(alfa + beta)
 
@@ -123,9 +123,9 @@ def crear_beta():
 
 
 # 3. Erlang(k, tasa): es la suma de k exponenciales de la misma tasa
-def crear_erlang():
-    k = p.ERLANG_K
-    tasa = p.ERLANG_TASA
+def crear_erlang(configuracion=parametros):
+    k = configuracion.ERLANG_K
+    tasa = configuracion.ERLANG_TASA
 
     # f(x) = tasa^k · x^(k-1) · e^(-tasa·x) / (k-1)!, para x >= 0
     def densidad(x):
@@ -153,10 +153,10 @@ def crear_erlang():
 #   M = (punto más alto de f) / g = (2 / (b - a)) / (1 / (b - a)) = 2.
 #   Regla: U <= f(x) / (M · g(x)) = f(x) / (2 / (b - a)), o sea, f(x) dividido entre el pico.
 #   Eficiencia teórica: 1/M = 50 % (es el 50 % que menciona la guía).
-def crear_triangular():
-    a = p.TRIANGULAR_A
-    c = p.TRIANGULAR_C
-    b = p.TRIANGULAR_B
+def crear_triangular(configuracion=parametros):
+    a = configuracion.TRIANGULAR_A
+    c = configuracion.TRIANGULAR_C
+    b = configuracion.TRIANGULAR_B
     pico = 2 / (b - a)                          # M · g(x), que es la altura del triángulo
 
     # Densidad triangular: recta que sube antes de c y recta que baja después de c
@@ -187,8 +187,8 @@ def crear_triangular():
 
 
 # 5. Exponencial(tasa) con la Transformada Inversa
-def crear_exponencial():
-    tasa = p.EXPONENCIAL_TASA
+def crear_exponencial(configuracion=parametros):
+    tasa = configuracion.EXPONENCIAL_TASA
 
     # f(x) = tasa · e^(-tasa·x), para x >= 0
     def densidad(x):
@@ -213,9 +213,9 @@ def crear_exponencial():
 #   Regla: U <= f(x) / (M · g(x)); al simplificar queda
 #          U <= (x / forma)^(forma - 1) · e^(-(x - forma) · (1 - 1/forma)).
 #   Eficiencia teórica: 1/M (con forma = 2,5 da M = 1,6587 y 60,29 %).
-def crear_gamma():
-    forma = p.GAMMA_FORMA
-    escala = p.GAMMA_ESCALA
+def crear_gamma(configuracion=parametros):
+    forma = configuracion.GAMMA_FORMA
+    escala = configuracion.GAMMA_ESCALA
     cota = forma ** forma * math.exp(-(forma - 1)) / math.gamma(forma)     # M
 
     # f(x) = x^(forma-1) · e^(-x/escala) / (Γ(forma) · escala^forma), para x > 0
@@ -244,8 +244,8 @@ def crear_gamma():
 
 # 7. Poisson(lambda) con la Transformada Inversa discreta: se suman P(X = 0), P(X = 1), ...
 #    hasta que la suma pasa a U; el k donde se pasa es el valor generado.
-def crear_poisson():
-    lam = p.POISSON_LAMBDA
+def crear_poisson(configuracion=parametros):
+    lam = configuracion.POISSON_LAMBDA
 
     # P(X = k) = e^(-lambda) · lambda^k / k!; vale 0 si x es negativo o no es entero.
     # Se calcula paso a paso, igual que en muestrear: así no aparecen lambda^k ni k!, que son enormes.
@@ -279,11 +279,11 @@ def crear_poisson():
 
 
 # 8. Johnson SU: X = xi + lambda · sinh((Z - gamma) / delta), con Z normal estándar
-def crear_johnson():
-    g = p.JOHNSON_GAMMA
-    d = p.JOHNSON_DELTA
-    xi = p.JOHNSON_XI
-    lam = p.JOHNSON_LAMBDA
+def crear_johnson(configuracion=parametros):
+    g = configuracion.JOHNSON_GAMMA
+    d = configuracion.JOHNSON_DELTA
+    xi = configuracion.JOHNSON_XI
+    lam = configuracion.JOHNSON_LAMBDA
     w = math.exp(1 / (d * d))                   # se usa en la fórmula de la varianza
 
     # Densidad Johnson SU: es la normal evaluada en z = gamma + delta · asinh((x - xi) / lambda)
@@ -306,9 +306,9 @@ def crear_johnson():
 
 
 # 9. Normal(mu, sigma): se genera Z con aceptación-rechazo y se hace X = mu + sigma · Z
-def crear_normal():
-    mu = p.NORMAL_MU
-    sigma = p.NORMAL_SIGMA
+def crear_normal(configuracion=parametros):
+    mu = configuracion.NORMAL_MU
+    sigma = configuracion.NORMAL_SIGMA
 
     # Campana de Gauss
     def densidad(x):
@@ -326,6 +326,9 @@ def crear_normal():
 
 
 # Devuelve las nueve distribuciones en el orden de la guía
-def crear_distribuciones():
-    return [crear_uniforme(), crear_beta(), crear_erlang(), crear_triangular(), crear_exponencial(),
-            crear_gamma(), crear_poisson(), crear_johnson(), crear_normal()]
+def crear_distribuciones(configuracion=parametros):
+    return [
+        crear_uniforme(configuracion), crear_beta(configuracion), crear_erlang(configuracion),
+        crear_triangular(configuracion), crear_exponencial(configuracion), crear_gamma(configuracion),
+        crear_poisson(configuracion), crear_johnson(configuracion), crear_normal(configuracion),
+    ]

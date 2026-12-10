@@ -68,14 +68,18 @@ def es_entero(valor):
     return isinstance(valor, int) and not isinstance(valor, bool)
 
 
-# Revisa todos los valores de arriba y devuelve la lista de problemas (vacía si todo está bien)
+class ErrorConfiguracion(ValueError):
+    """La configuración contiene uno o más valores inválidos."""
+
+
+# Revisa la configuración y reúne los problemas en una excepción.
 def validar():
     errores = []
     # Más de 2 millones de datos ya ocupa demasiada memoria
     if not (es_entero(N) and 1 <= N <= 2000000):
         errores.append(f"N debe ser un entero entre 1 y 2000000 (ahora es {N!r}).")
     # La semilla es el primer X del generador, así que tiene que estar entre 0 y LCG_M - 1
-    if not (es_entero(SEMILLA) and 0 <= SEMILLA < LCG_M):
+    if not (es_entero(SEMILLA) and SEMILLA >= 0) or (es_entero(LCG_M) and SEMILLA >= LCG_M):
         errores.append(f"SEMILLA debe ser un entero entre 0 y LCG_M - 1 (ahora es {SEMILLA!r}).")
     if not (es_entero(LCG_A) and LCG_A >= 1):
         errores.append(f"LCG_A debe ser un entero mayor o igual que 1 (ahora es {LCG_A!r}).")
@@ -87,10 +91,13 @@ def validar():
         errores.append(f"INTERVALOS debe ser un entero entre 1 y 1000 (ahora es {INTERVALOS!r}).")
     if not (es_entero(REPETICIONES) and REPETICIONES >= 1):
         errores.append(f"REPETICIONES debe ser un entero mayor o igual que 1 (ahora es {REPETICIONES!r}).")
-    for tamano in TAMANOS_CONVERGENCIA:
-        if not (es_entero(tamano) and 1 <= tamano <= 2000000):
-            errores.append(f"Cada tamaño de TAMANOS_CONVERGENCIA debe ser un entero entre 1 y 2000000 "
-                           f"(hay un {tamano!r}).")
+    if not isinstance(TAMANOS_CONVERGENCIA, (list, tuple)) or not TAMANOS_CONVERGENCIA:
+        errores.append("TAMANOS_CONVERGENCIA debe contener al menos un tamaño de muestra.")
+    else:
+        for tamano in TAMANOS_CONVERGENCIA:
+            if not (es_entero(tamano) and 1 <= tamano <= 2000000):
+                errores.append(f"Cada tamaño de TAMANOS_CONVERGENCIA debe ser un entero entre 1 y 2000000 "
+                               f"(hay un {tamano!r}).")
     # Reglas de las nueve distribuciones.
     # El tope de 20 en Beta, Erlang y Gamma es porque con valores más grandes las potencias y la función
     # gamma dan números enormes.
@@ -113,4 +120,5 @@ def validar():
         errores.append("Johnson: delta y lambda deben ser mayores que 0.")
     if not NORMAL_SIGMA > 0:
         errores.append("Normal: sigma debe ser mayor que 0.")
-    return errores
+    if errores:
+        raise ErrorConfiguracion("\n".join(errores))
