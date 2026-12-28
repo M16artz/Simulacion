@@ -122,17 +122,6 @@ Ejecuta cada comando desde la carpeta de su práctica, usando su entorno y depen
 
 Las prácticas 1, 5, 7, 8, 9 y 10 no incluyen una suite de pruebas automatizadas. Las comparaciones integradas Python/Java de la 5 y la 7 ayudan a comprobar resultados, pero no sustituyen una suite. No existe un ejecutor global de pruebas ni se garantiza que una ejecución correcta valide el modelo científico.
 
-## Solución de problemas comunes
-
-| Problema | Qué revisar |
-| --- | --- |
-| No se encuentra un módulo | Usa el Python del entorno correcto y reinstala las dependencias de esa práctica |
-| No se encuentra el script o un archivo de requisitos | Verifica el directorio actual y la ruta que indica la guía individual |
-| `javac` no existe | Instala un JDK y comprueba `javac -version` y `java -version` en la misma terminal |
-| El programa parece no terminar | Puede estar esperando una opción del menú o que cierres una figura; la práctica 3 mantiene un servidor abierto |
-| No aparecen ventanas gráficas | Comprueba si la práctica guarda PNG o necesita una sesión de escritorio; no todas tienen un modo sin interfaz |
-| Falla la comparación SIR | Genera ambos CSV y conserva nombres, encabezados y ubicaciones esperados por las pruebas |
-| El servidor web no inicia | Comprueba si otro proceso ocupa el puerto 8501; no hay un argumento CLI de puerto |
 
 ## Organización y alcance
 
