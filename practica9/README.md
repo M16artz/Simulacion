@@ -8,7 +8,7 @@ reproducibles.
 
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior**.
+- **Python 3**. El repositorio no declara una versión mínima ni una matriz de versiones probadas.
 - Dependencias: `numpy` y `matplotlib` (ver `requirements.txt`).
 - No se necesita Java ni NetLogo.
 
@@ -23,12 +23,12 @@ py -3 --version
 
 ## 2. Crear y activar el entorno virtual
 
-Desde la carpeta `practica9` (la que contiene `principal.py`):
+Abre una terminal en la raíz del repositorio. Los comandos siguientes entran en `practica9` (la carpeta que contiene `principal.py`):
 
 **Linux / macOS:**
 
 ```bash
-cd ~/Documents/Simulacion/practica9
+cd practica9
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -36,16 +36,22 @@ source .venv/bin/activate
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\Simulacion\practica9
+cd practica9
 py -3 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+```
+
+Si no deseas activar el entorno o PowerShell bloquea el script de activación, usa su intérprete directamente (desde `practica9`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe python\principal.py
 ```
 
 **Windows (CMD):**
 
 ```bat
-cd %USERPROFILE%\Documents\Simulacion\practica9
+cd practica9
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
@@ -147,3 +153,9 @@ deactivate
 - **No se crean las PNG**: las imágenes se guardan en la raíz de `practica9`
   (calculada a partir de la ubicación de `principal.py`), no en el directorio
   desde el que se invoca el script; revisa esa carpeta.
+
+No se incluye una suite de pruebas automatizadas. La ejecución presenta tablas en consola y guarda `aceptacion_m2.png` y `aceptacion_m3.png` en la raíz de `practica9`; las reemplaza al volver a ejecutar. No abre una ventana gráfica. La semilla fija en `configuracion.py` hace repetible la secuencia con la misma configuración.
+
+El informe LaTeX es opcional y no participa en la ejecución Python. No se necesita Java.
+
+[Volver a la guía general del repositorio](../README.md).

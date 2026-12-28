@@ -7,8 +7,8 @@ Java, y se comparan ambos resultados.
 
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior**.
-- **JDK 17 o superior**, con `javac` y `java` en el `PATH`.
+- **Python 3**. El repositorio no declara una versión mínima ni una matriz de versiones probadas.
+- JDK con `javac` y `java` disponibles en el `PATH`; el repositorio no declara una versión mínima ni versiones probadas.
 - `matplotlib` **opcional**, solo para las dos gráficas de la comparación (no
   hay `requirements.txt` en esta práctica).
 
@@ -27,13 +27,13 @@ java -version
 
 ## 2. Crear y activar el entorno virtual
 
-Desde la carpeta `practica7` (la que contiene `python/`, `java/` y
+Abre una terminal en la raíz del repositorio. Los comandos siguientes entran en `practica7` (la carpeta que contiene `python/`, `java/` y
 `resultados/`):
 
 **Linux / macOS:**
 
 ```bash
-cd ~/Documents/Simulacion/practica7
+cd practica7
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -41,16 +41,22 @@ source .venv/bin/activate
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\Simulacion\practica7
+cd practica7
 py -3 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+```
+
+Si no deseas activar el entorno o PowerShell bloquea el script de activación, usa su intérprete directamente (desde `practica7`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install matplotlib
+.\.venv\Scripts\python.exe python\principal.py
 ```
 
 **Windows (CMD):**
 
 ```bat
-cd %USERPROFILE%\Documents\Simulacion\practica7
+cd practica7
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
@@ -176,3 +182,11 @@ informe se deben medir en el equipo del estudiante.
   dos programas con la misma semilla y comprueba que ambos CSV existan.
 - **No se generan las PNG**: instala matplotlib y vuelve a ejecutar
   `python python/comparar.py`; la tabla CSV se genera igual sin esa dependencia.
+
+## 11. Pruebas, salidas y guía general
+
+No hay una suite de pruebas automatizadas. `python/comparar.py` comprueba que los resultados de Python y Java coincidan en los tamaños de muestra; los tiempos no se esperan iguales. Ejecuta primero ambos programas y después el comparador.
+
+Los CSV y PNG se escriben en `practica7/resultados/`, calculado desde la ubicación de los scripts, y cada corrida reemplaza esos archivos. Si falta matplotlib, el comparador conserva la tabla CSV y explica que omitió las gráficas.
+
+[Volver a la guía general del repositorio](../README.md).
