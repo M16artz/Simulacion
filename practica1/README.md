@@ -1,209 +1,101 @@
-# Simulador de Lluvia — Práctica 1
+# Simulador de lluvia — Práctica 1
 
-Programa en Python que calcula un **índice de posibilidad de lluvia** a partir de
-mediciones climáticas (hora, humedad, nubosidad y temperatura), clasifica el
-resultado y lo muestra en una gráfica.
+Aplicación de consola que calcula un índice orientativo de posibilidad de lluvia a partir de hora, humedad, nubosidad y temperatura. Clasifica cada medición y abre una gráfica con los índices; no es un pronóstico meteorológico ni usa datos en tiempo real.
 
-## Estructura del proyecto
+[Índice de todas las prácticas](../README.md)
 
-```
-practica1/
-├── main.py           # Punto de entrada y menú interactivo
-├── modelo.py         # Modelo de cálculo (normalización, factor de temperatura, índice)
-├── presentacion.py   # Clasificación del índice (Sin lluvia, Baja posibilidad, ...)
-├── graficador.py     # Gráfica del índice con matplotlib
-├── requirements.txt  # Dependencias del proyecto
-└── README.md         # Este archivo
-```
+## Requisitos
 
----
+- Python 3 y `pip`. El repositorio no declara una versión mínima exacta; no se requiere una versión concreta como “la última”.
+- Una sesión gráfica para mostrar la ventana de Matplotlib. En un servidor sin escritorio se pueden ejecutar los cálculos, pero `plt.show()` no ofrece una exportación automática.
+- Dependencia: `matplotlib` (ver `requirements.txt`). No requiere Java, NetLogo ni `tkinter` instalado por `pip`.
 
-## 1. Requisitos previos
+Comprueba Python con `python3 --version` (Linux) o `py -3 --version` (Windows). Si ya estás dentro del entorno virtual, usa `python --version`.
 
-- **Python 3.10 o superior** (preferiblemente Python 3.14).
-- Comprobar la instalación:
+## Instalación y ejecución
+
+Abre una terminal en la raíz del repositorio y entra a esta carpeta:
+
+**Linux (Bash):**
 
 ```bash
-# Linux / macOS
-python3 --version
-
-# Windows (PowerShell o CMD): si "python" no existe, usa "py -3"
-python --version
-py -3 --version
-```
-
----
-
-## 2. Crear el entorno virtual
-
-Desde la carpeta del proyecto:
-
-```bash
-cd ~/Documents/Simulacion/practica1
-
-# Crear el entorno virtual (carpeta .venv)
+cd practica1
 python3 -m venv .venv
-```
-
-En Windows, desde `practica1`:
-
-```powershell
-py -3 -m venv .venv
-```
-
-> Si en el repositorio ya existe una carpeta `venv/` de ejecuciones anteriores,
-> puedes reutilizarla activando `venv\Scripts\Activate.ps1` (Windows) o
-> `source venv/bin/activate` (Linux) en lugar de crear `.venv`.
-
-### Activar el entorno virtual
-
-**Linux / macOS:**
-
-```bash
 source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Si PowerShell bloquea el script con un error de *ExecutionPolicy*, ejecuta antes:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+cd practica1
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
 ```
 
 **Windows (CMD):**
 
 ```bat
+cd practica1
+py -3 -m venv .venv
 .venv\Scripts\activate.bat
-```
-
-Al activarse, el inicio de la terminal cambiará a `(.venv)`, lo que indica que
-estás usando el entorno aislado del proyecto.
-
----
-
-## 3. Instalar dependencias
-
-Con el entorno virtual **activado**:
-
-```bash
-# Actualizar pip
-python -m pip install --upgrade pip
-
-# Instalar las dependencias desde requirements.txt
 python -m pip install -r requirements.txt
-```
-
-Para comprobar que todo quedó instalado:
-
-```bash
-python -m pip list
-```
-
----
-
-## 4. Ejecutar el proyecto
-
-Con el entorno virtual activado, dentro de la carpeta del proyecto:
-
-```bash
 python main.py
 ```
 
-Se mostrará el menú:
+En PowerShell, si la activación está bloqueada, puede habilitarse solo para la terminal actual con `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y volver a activar. No cambies la política global. También puedes omitir activación y llamar al intérprete de `.venv` directamente.
 
-```
-===== SIMULADOR DE LLUVIA =====
-Coeficientes actuales: cH=0.5, cN=0.3, cT=0.2
-1. Cargar mediciones de práctica
-2. Ajustar modelo
-3. Mostrar todas las mediciones
-4. Restaurar coeficientes por defecto
-5. Salir
-Seleccione una opción:
-```
+Mantén la terminal en `practica1` al ejecutar `python main.py`. Para cerrar, selecciona la opción 5 o usa `Ctrl+C`; después puedes ejecutar `deactivate`.
 
----
+## Uso
 
-## 5. Cómo usar el programa
+El menú comienza con `cH=0.5`, `cN=0.3`, `cT=0.2` y una lista vacía:
 
-| Opción | Descripción |
-|--------|-------------|
-| **1. Cargar mediciones de práctica** | Agrega las 9 mediciones de ejemplo (06:00 a 22:00), calcula el índice de cada una, muestra los resultados en pantalla y abre la gráfica. |
-| **2. Ajustar modelo** | Permite ingresar nuevos valores para los coeficientes `cH` (humedad), `cN` (nubosidad) y `cT` (temperatura). |
-| **3. Mostrar todas las mediciones** | Reprocesa y muestra todas las mediciones cargadas hasta el momento con los coeficientes actuales y grafica los resultados. |
-| **4. Restaurar coeficientes por defecto** | Vuelve a los valores iniciales: `cH=0.5`, `cN=0.3`, `cT=0.2`. |
-| **5. Salir** | Finaliza el programa. |
+| Opción | Acción |
+| --- | --- |
+| `1` | Añade las nueve mediciones de ejemplo (06:00–22:00), calcula sus índices y abre la gráfica. Repetirla agrega otra copia de las nueve. |
+| `2` | Solicita nuevos coeficientes `cH`, `cN` y `cT` como números. |
+| `3` | Recalcula y grafica todas las mediciones cargadas con los coeficientes vigentes. Antes de cargar datos avisa que no hay mediciones. |
+| `4` | Restaura los coeficientes iniciales. |
+| `5` | Sale. |
 
-### Ejemplo de sesión
+El programa no tiene opciones de línea de comandos ni guarda archivos de salida: los resultados se imprimen y la gráfica se muestra en una ventana.
 
-```bash
-python main.py
+### Ejemplo de recorrido
 
-# Dentro del programa:
-# Seleccione una opción: 1        -> carga y grafica los datos de práctica
-# Seleccione una opción: 2        -> cH: 0.6 / cN: 0.3 / cT: 0.1
-# Seleccione una opción: 3        -> recalcula con los nuevos coeficientes
-# Seleccione una opción: 4        -> restaura los coeficientes por defecto
-# Seleccione una opción: 5        -> sale del programa
-```
+1. Ejecuta `python main.py` desde esta carpeta.
+2. Elige `1` para agregar las mediciones de ejemplo. Se imprime cada entrada con humedad, nubosidad, temperatura, índice y categoría.
+3. Cierra la ventana de la gráfica para regresar al menú.
+4. Elige `2` para cambiar los tres pesos, por ejemplo `0.6`, `0.2`, `0.2`.
+5. Elige `3` para recalcular las mediciones ya cargadas con esos pesos.
+6. Usa `4` si quieres volver a los pesos iniciales; `5` termina la sesión.
 
-### Fórmula del índice
+Los cambios en el menú viven solo en la memoria del proceso. Al salir se pierden: no se guarda configuración, historial ni figura a disco. La opción 1 agrega, no reemplaza, por eso repetirla puede duplicar puntos al usar la opción 3.
 
-```
-índice = cH * (humedad / 100) + cN * (nubosidad / 100) + cT * factorTemperatura
-```
+## Modelo y estructura
 
-Donde `factorTemperatura` vale `1.0` si la temperatura es ≤ 10 °C, `0.1` si es
-≥ 28 °C, y decrece linealmente entre ambos valores.
+El índice se calcula como `cH × humedad/100 + cN × nubosidad/100 + cT × factorTemperatura`. El factor de temperatura es 1.0 a 10 °C o menos, 0.1 a 28 °C o más, y varía linealmente entre esos extremos. La clasificación usa estos umbrales: menor que 0.40, “Sin lluvia”; 0.40 a menor que 0.60, “Baja posibilidad”; 0.60 a menor que 0.75, “Lluvia probable”; desde 0.75, “Lluvia”. Los coeficientes son configurables y la aplicación no valida que sumen 1.
 
-### Clasificación del resultado
+Ejemplo con una medición de 06:00 (`humedad=65`, `nubosidad=40`, `temperatura=14`) y los coeficientes iniciales: el factor térmico es `0.8`, así que el índice es `0.5×0.65 + 0.3×0.40 + 0.2×0.8 = 0.605`, clasificado como “Lluvia probable”. Es un puntaje didáctico: humedad/nubosidad se dividen por 100 sin limitar el rango y no hay calibración contra observaciones meteorológicas.
 
-| Índice | Estado |
-|--------|--------|
-| `< 0.40` | Sin lluvia |
-| `0.40 – 0.60` | Baja posibilidad |
-| `0.60 – 0.75` | Lluvia probable |
-| `≥ 0.75` | Lluvia |
+- `main.py`: menú, mediciones de ejemplo y flujo de interacción.
+- `modelo.py`: entidad de medición y cálculo del índice.
+- `presentacion.py`: clasificación del índice.
+- `graficador.py`: visualización con Matplotlib.
+- `requirements.txt`: dependencia Python.
 
----
+El programa está organizado en módulos pequeños, no en un paquete instalable. Los ejemplos parten de `practica1` para que `python main.py` encuentre el archivo. También puedes ejecutar una ruta explícita al script desde otra carpeta; Python incorpora el directorio del script a la búsqueda de sus módulos locales.
 
-## 6. Desactivar el entorno virtual
+## Verificación
 
-Cuando termines de trabajar:
+No hay una suite de pruebas automatizadas en esta carpeta. La verificación manual es iniciar `python main.py`, elegir `1`, confirmar que se imprimen nueve mediciones y que aparece una gráfica, y terminar con `5`. Esta comprobación requiere entorno gráfico y no fue ejecutada como parte de esta guía.
 
-```bash
-deactivate
-```
+## Solución de problemas
 
----
-
-## 7. Solución de problemas
-
-**`ModuleNotFoundError: No module named 'matplotlib'`**
-- No tienes el entorno virtual activado o no instalaste las dependencias.
-  Repite los pasos 2 y 3.
-
-**`python: command not found` o versión de Python incorrecta**
-- Usa `python3` en lugar de `python`, o dentro del entorno virtual usa `python`.
-
-**La ventana de la gráfica no aparece**
-- `plt.show()` bloquea hasta que cierres la ventana. Si estás en un servidor
-  o entorno sin escritorio, instala los backends necesarios:
-  ```bash
-  python -m pip install tkinter
-  ```
-  o ejecuta el programa en una máquina con entorno gráfico.
-
-**Quieres volver a empezar desde cero**
-```bash
-deactivate
-rm -rf .venv
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+- **`ModuleNotFoundError: matplotlib`**: confirma que el entorno `.venv` está activo e instala `python -m pip install -r requirements.txt` desde `practica1`.
+- **`python` no se reconoce**: en Linux usa `python3` para crear el entorno; en Windows usa `py -3`. Dentro del entorno activo, el comando normal es `python`.
+- **PowerShell no permite activar**: usa la excepción de proceso indicada arriba o llama `.\.venv\Scripts\python.exe main.py` sin activar.
+- **No aparece la gráfica**: Matplotlib abre una ventana y espera a que se cierre. Ejecuta en una sesión de escritorio; `tkinter` no se instala con `pip` como dependencia de este proyecto.
