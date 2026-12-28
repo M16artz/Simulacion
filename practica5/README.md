@@ -5,10 +5,12 @@ Implementación de **X(n+1) = (a·X(n) + c) mod m** y **U(n) = X(n)/m**, con
 observaciones, se comparan ambas implementaciones, se visualizan los resultados,
 se comprueba el período y se repite con otra semilla.
 
+[Índice de todas las prácticas](../README.md)
+
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior**.
-- **JDK 17 o superior**, con `javac` y `java` disponibles en el `PATH` (el
+- **Python 3**; este proyecto no declara una versión mínima exacta.
+- Un JDK con `javac` y `java` disponibles en el `PATH` (el
   script Python compila y ejecuta Java automáticamente).
 - `matplotlib` solo para las gráficas; los cálculos y CSV no requieren paquetes
   externos.
@@ -30,13 +32,13 @@ java -version
 
 ## 2. Crear y activar el entorno virtual
 
-Desde la carpeta `practica5` (la que contiene `python/`, `java/` y
-`resultados/`):
+Desde la raíz del repositorio, entra a `practica5` (la que contiene `python/`,
+`java/` y `resultados/`):
 
 **Linux / macOS:**
 
 ```bash
-cd ~/Documents/Simulacion/practica5
+cd practica5
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -44,23 +46,24 @@ source .venv/bin/activate
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\Simulacion\practica5
+cd practica5
 py -3 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
 **Windows (CMD):**
 
 ```bat
-cd %USERPROFILE%\Documents\Simulacion\practica5
+cd practica5
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
 Si ya existe `venv/` de ejecuciones anteriores, actívalo
 (`source venv/bin/activate` o `venv\Scripts\Activate.ps1`) en lugar de crear
-`.venv`.
+`.venv`. Si PowerShell bloquea la activación, usa
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` solo en la sesión
+actual o invoca el intérprete `.venv` sin activar.
 
 ## 3. Instalar dependencias
 
@@ -71,7 +74,8 @@ python -m pip install --upgrade pip
 python -m pip install -r python/requirements.txt
 ```
 
-En Linux, si `python` no existe fuera del entorno, usa `python3 -m pip ...`.
+La dependencia externa de Python es Matplotlib. Java se compila con `javac`
+cuando se ejecuta el programa completo; no se instala desde `pip`.
 
 ## 4. Ejecutar la práctica completa
 
@@ -85,6 +89,10 @@ El script compila Java, ejecuta ambas versiones con semilla `12345` y 10 000
 datos, compara las 10 000 observaciones, guarda la tabla de las primeras 20,
 repite con la semilla `54321`, verifica el período mediante Hull-Dobell y crea
 tres gráficas. Todo queda en `resultados/`.
+El programa vuelve a escribir los nombres de salida existentes; guarda una
+copia si necesitas conservar una ejecución anterior. `--resultados` cambia la
+carpeta común de salidas, pero los CSV mantienen el sufijo `10000` aunque
+`--cantidad` tenga otro valor.
 
 Opciones:
 
