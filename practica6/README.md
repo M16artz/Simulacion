@@ -7,8 +7,8 @@ pruebas estadísticas.
 
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior**.
-- **JDK 17 o superior**, con `javac` y `java` en el `PATH`.
+- **Python 3**. El repositorio no declara una versión mínima ni una matriz de versiones probadas.
+- JDK con `javac` y `java` disponibles en el `PATH`; el repositorio no declara una versión mínima ni versiones probadas.
 - `matplotlib` para las gráficas (no hay archivo `requirements.txt` en esta
   práctica; se instala directamente).
 
@@ -27,13 +27,13 @@ java -version
 
 ## 2. Crear y activar el entorno virtual
 
-Desde la carpeta `practica6` (la que contiene `python/`, `java/` y
+Abre una terminal en la raíz del repositorio. Los comandos siguientes entran en `practica6` (la carpeta que contiene `python/`, `java/` y
 `resultados/`):
 
 **Linux / macOS:**
 
 ```bash
-cd ~/Documents/Simulacion/practica6
+cd practica6
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -41,16 +41,22 @@ source .venv/bin/activate
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\Simulacion\practica6
+cd practica6
 py -3 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+```
+
+Si no deseas activar el entorno o PowerShell bloquea el script de activación, usa su intérprete directamente (desde `practica6`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install matplotlib
+.\.venv\Scripts\python.exe python\principal.py --cantidad 10000 --semilla 12345
 ```
 
 **Windows (CMD):**
 
 ```bat
-cd %USERPROFILE%\Documents\Simulacion\practica6
+cd practica6
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
@@ -71,7 +77,7 @@ Solo hace falta `matplotlib`; el resto del código usa la biblioteca estándar.
 
 ## 4. Ejecutar la práctica completa
 
-Los comandos se ejecutan **desde la raíz de `practica6`**.
+Los comandos se ejecutan **desde la raíz de `practica6`**. Las rutas CSV de Java y una ruta relativa pasada a `--salida` se interpretan desde el directorio actual; las salidas con el mismo nombre se reemplazan.
 
 ### 4.1 Compilar y ejecutar Java
 
@@ -142,6 +148,9 @@ Desde la raíz de `practica6`:
 python -m unittest discover -s python/pruebas -v
 ```
 
+Las pruebas automatizadas cubren Python; no se documenta una suite automatizada para Java. El análisis y la generación CSV no requieren dependencias externas; `matplotlib` es necesario para las gráficas.
+
+
 ## 6. Salir del entorno
 
 ```bash
@@ -206,3 +215,5 @@ pruebas que sí se solicitan.
   el entorno activado.
 - **Las gráficas no se ven**: se guardan como PNG en la carpeta indicada por
   `--salida`; ábrelas con un visor de imágenes.
+
+[Volver a la guía general del repositorio](../README.md).

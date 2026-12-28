@@ -8,7 +8,7 @@ interactivas de Matplotlib.
 
 ## 1. Requisitos previos
 
-- **Python 3.10 o superior**.
+- **Python 3**. El repositorio no declara una versión mínima ni una matriz de versiones probadas.
 - Dependencias: `numpy`, `matplotlib` y `pandas` (ver `requirements.txt`).
 - No se necesita Java ni NetLogo.
 
@@ -23,12 +23,12 @@ py -3 --version
 
 ## 2. Crear y activar el entorno virtual
 
-Desde la carpeta `practica8` (la que contiene `principal.py`):
+Abre una terminal en la raíz del repositorio. Los comandos siguientes entran en `practica8` (la carpeta que contiene `principal.py`):
 
 **Linux / macOS:**
 
 ```bash
-cd ~/Documents/Simulacion/practica8
+cd practica8
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -36,16 +36,22 @@ source .venv/bin/activate
 **Windows (PowerShell):**
 
 ```powershell
-cd $HOME\Documents\Simulacion\practica8
+cd practica8
 py -3 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+```
+
+Si no deseas activar el entorno o PowerShell bloquea el script de activación, usa su intérprete directamente (desde `practica8`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe python\principal.py
 ```
 
 **Windows (CMD):**
 
 ```bat
-cd %USERPROFILE%\Documents\Simulacion\practica8
+cd practica8
 py -3 -m venv .venv
 .venv\Scripts\activate.bat
 ```
@@ -143,3 +149,7 @@ Para empezar de cero, elimina `.venv` y repite los pasos 2 y 3.
   habilitar la siguiente; `plt.show()` es bloqueante por diseño.
 - **No aparecen las ventanas en Linux**: comprueba que haya un escritorio activo
   o instala el backend de Matplotlib adecuado para tu distribución.
+
+No se incluye una suite de pruebas automatizadas. La ejecución presenta mediciones en consola y abre gráficas interactivas; no guarda CSV ni PNG. Las ventanas bloquean hasta cerrarse y requieren un entorno gráfico con un backend Matplotlib. `numpy.random.default_rng()` no recibe una semilla fija, por lo que las muestras varían entre ejecuciones.
+
+[Volver a la guía general del repositorio](../README.md).

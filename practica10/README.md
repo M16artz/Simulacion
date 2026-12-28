@@ -1,152 +1,110 @@
-# Práctica 10: Análisis y generación computacional de distribuciones de probabilidad
+# Práctica 10 - Análisis y generación de distribuciones de probabilidad
 
-Simulación, ciclo 5 (Carrera de Computación, UNL). Docente: José O. Guamán Q.
+Esta práctica implementa en Python un generador congruencial lineal y nueve distribuciones. Para cada una calcula medidas muestrales, compara con valores teóricos y genera histogramas; además estudia la convergencia del error según el tamaño de muestra.
 
-Se generan 10 000 valores de cada una de nueve distribuciones (Uniforme, Beta, Erlang, Triangular,
-Exponencial, Gamma, Poisson, Johnson SU y Normal) a partir de un generador congruencial lineal propio
-con semilla fija 12345. Para cada una se calculan media, varianza y desviación estándar, se comparan con
-los valores teóricos, se grafica el histograma con su densidad (o masa) teórica y se registra la tasa de
-aceptación de las que usan aceptación-rechazo. También se estudia cómo baja el error al crecer la muestra.
-Todo el programa está hecho en Python.
+## Inicio rápido
 
-## Cómo se ejecuta
+Se necesita Python 3, `pip` y el componente `venv`. El repositorio no declara una versión mínima ni una matriz de versiones probadas. La dependencia Python declarada es `matplotlib` (`requirements.txt`). No se necesita Java. Los comandos parten de la raíz del repositorio y cambian a `practica10`.
 
-Se necesita Python 3.8 o posterior y Matplotlib:
+### Linux (Bash)
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+cd practica10
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python python/main.py
 ```
 
-Desde la raíz del proyecto:
+### Windows (PowerShell)
 
-```bash
-python3 python/main.py
+```powershell
+Set-Location practica10
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python python\main.py
 ```
 
-Los resultados se guardan en `resultados/` y `graficas/`. Al final el programa abre las 11 gráficas en
-pantalla y termina al cerrarlas.
+La activación es opcional. Para instalar y ejecutar usando directamente el intérprete del entorno:
 
-## Dónde están los parámetros
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe python\main.py
+```
 
-Todo lo que se puede cambiar está en un solo archivo: `python/modelo/parametros.py`.
+Para salir del entorno activo, ejecuta `deactivate`.
 
-Ahí están `N`, `SEMILLA`, `INTERVALOS`, las constantes del generador (`LCG_A`, `LCG_C`, `LCG_M`) y los
-parámetros de las nueve distribuciones con su justificación, además de los valores del estudio del
-tamaño de la muestra (`TAMANOS_CONVERGENCIA`, `REPETICIONES`).
+## Qué hace la ejecución
 
-Antes de empezar, el programa revisa los valores (`validar()`). Si hay valores inválidos, lanza un `ValueError` con los problemas. El controlador los muestra en la consola y termina.
+`python/main.py` ejecuta el controlador: valida la configuración, muestra resultados en consola, escribe tres CSV, guarda once PNG en `graficas/` y abre las gráficas con Matplotlib. Cierra las ventanas para que el programa termine. Requiere un entorno gráfico para mostrar las ventanas.
+
+| Ubicación | Contenido |
+| --- | --- |
+| `resultados/medidas_python.csv` | tamaño, intentos, aceptaciones y medidas por distribución |
+| `resultados/histogramas_python.csv` | límites y frecuencias por intervalo |
+| `resultados/convergencia_python.csv` | errores de media y varianza por tamaño de muestra |
+| `graficas/distribucion_<nombre>.png` (9) | histogramas y densidad o masa teórica |
+| `graficas/tasas_aceptacion.png` | aceptación experimental y referencia teórica |
+| `graficas/convergencia_tamano.png` | error frente al tamaño de muestra |
+
+Las rutas de salida parten de la ubicación del código, no del directorio de inicio. Las salidas con esos nombres se sobrescriben en cada corrida; sus carpetas se crean si no existen.
+
+## Configuración
+
+Edita `python/modelo/parametros.py` y vuelve a ejecutar. Allí están `N` (10 000), `SEMILLA` (12 345), `INTERVALOS` (40), `TAMANOS_CONVERGENCIA` (100, 500, 1 000, 5 000 y 10 000), `REPETICIONES` (30), parámetros de distribuciones y constantes del LCG (`LCG_A`, `LCG_C`, `LCG_M`). `validar()` comprueba los límites antes de simular; los valores inválidos se muestran en consola.
+
+Cada distribución inicia un generador nuevo con la misma semilla. La varianza es poblacional (divisor N). La convergencia usa semillas `SEMILLA + r * 1 000 003` para cada repetición `r`.
+
+## Distribuciones implementadas
+
+| Distribución | Parámetros predeterminados | Método |
+| --- | --- | --- |
+| Uniforme | a=2, b=6 | transformación directa |
+| Beta | alfa=2, beta=5 | aceptación-rechazo |
+| Erlang | k=3, tasa=0,5 | suma de exponenciales |
+| Triangular | a=1, moda=3, b=8 | aceptación-rechazo |
+| Exponencial | tasa=0,2 | transformada inversa |
+| Gamma | forma=2,5, escala=2 | aceptación-rechazo |
+| Poisson | lambda=4 | transformada inversa discreta |
+| Johnson SU | gamma=-1, delta=2, xi=0, lambda=1 | transformación de normal estándar |
+| Normal | mu=50, sigma=10 | aceptación-rechazo |
+
+El LCG implementa `X(n+1) = (LCG_A * X(n) + LCG_C) mod LCG_M`. Sus resultados son deterministas con igual configuración; no es un generador criptográfico.
+
+## Interpretación
+
+- Las medidas muestrales se comparan con valores teóricos; diferencias pequeñas son esperables con muestras finitas.
+- La tasa de aceptación depende de la envolvente del método y no mide por sí sola la calidad del generador.
+- El error de convergencia no tiene que reducirse en cada corrida individual.
+- Poisson es discreta; su gráfica representa frecuencias, no una densidad continua.
 
 ## Estructura
 
 ```text
-practica10-distribuciones/
-├── README.md
-├── .gitignore
-├── requirements.txt
-├── python/
-│   ├── main.py
-│   ├── modelo/
-│   │   ├── simulador.py        fachada del modelo y resultados de la simulación
-│   │   ├── parametros.py       todos los valores configurables y su validación
-│   │   ├── generador_lcg.py    generador congruencial lineal
-│   │   ├── distribucion.py     las nueve distribuciones: generación, densidad y valores teóricos
-│   │   ├── muestra.py          genera N valores y calcula sus medidas
-│   │   ├── estadisticas.py     media, varianza y error relativo
-│   │   ├── histograma.py       conteo por intervalos
-│   │   └── convergencia.py     efecto del tamaño de la muestra
-│   ├── vista/
-│   │   ├── consola.py          tablas en la terminal
-│   │   ├── archivo_csv.py      archivos CSV
-│   │   └── graficas.py         gráficas
-│   └── controlador/
-│       └── controlador.py      los pasos de la guía, en orden
-├── resultados/
-└── graficas/
+practica10/
+|-- README.md
+|-- requirements.txt
+|-- python/
+|   |-- main.py
+|   |-- controlador/controlador.py
+|   |-- modelo/               # parámetros, LCG, distribuciones y estadísticas
+|   `-- vista/                # consola, CSV y gráficas
+|-- resultados/               # CSV generados
+`-- graficas/                 # PNG generados
 ```
 
-## Diagrama arquitectónico
+`modelo/simulador.py` coordina la simulación; `modelo/parametros.py` centraliza y valida valores; `controlador/controlador.py` ordena el flujo; `vista/` presenta y exporta resultados. `diagramaArquitectura.png` muestra la arquitectura.
 
-`Simulador` es el único punto de entrada al modelo. Primero valida la configuración y, si es válida,
-devuelve al controlador las muestras, los histogramas y el estudio de convergencia. Las flechas
-punteadas desde Parámetros indican qué componentes reciben la configuración.
+## Pruebas y solución de problemas
 
-```mermaid
-flowchart TD
-    A["Usuario"] --> B["python/main.py"] --> C["Controlador"]
-    subgraph M["Modelo"]
-        F["Simulador"]
-        P["Parámetros y validación"]
-        L["Generador LCG"]
-        D["Nueve distribuciones"]
-        S["Muestras y estadísticas"]
-        H["Histogramas"]
-        E["Estudio de convergencia"]
-        R["Resultado de simulación"]
-        F --> P
-        P -.->|"Semilla y constantes"| L
-        P -.->|"Parámetros de las distribuciones"| D
-        P -.->|"Tamaños, réplicas y configuración LCG"| E
-        L -->|"Números pseudoaleatorios"| D
-        D --> S
-        S --> H
-        D -->|"Distribuciones para repetir el muestreo"| E
-        S --> R
-        H --> R
-        E --> R
-    end
-    C -->|"Ejecutar simulación"| F
-    R -->|"Resultados"| C
-    P -.->|"ValueError propagado por Simulador"| C
+No hay una suite de pruebas automatizadas en el proyecto. La validación de parámetros es parte de la aplicación, pero no sustituye pruebas automatizadas.
 
-    subgraph V["Vista"]
-        T["Consola"] --> T1[/"Tablas o errores en terminal"/]
-        X["Exportación CSV"] --> X1[("resultados/ · 3 CSV")]
-        G["Guardar gráficas"] --> G1[("graficas/ · 11 PNG")]
-        W["Mostrar gráficas con plt.show()"] --> W1[/"Ventanas de Matplotlib"/]
-    end
-    C -->|"1. Imprimir tablas"| T
-    C -->|"2. Exportar CSV"| X
-    C -->|"3. Guardar PNG"| G
-    C -->|"4. Abrir ventanas"| W
-    C -.->|"Si falla la validación, mostrar el error y terminar"| T
-```
+| Síntoma | Comprobación |
+| --- | --- |
+| `ModuleNotFoundError` con `matplotlib` | Activa `.venv` o usa su intérprete directo; instala `python -m pip install -r requirements.txt`. |
+| No encuentra `requirements.txt` | Vuelve a la raíz del repositorio y ejecuta `cd practica10`. |
+| No termina tras imprimir resultados | Cierra las ventanas de Matplotlib; la visualización es interactiva. |
+| Error de validación | Revisa el nombre y los límites en el mensaje y `python/modelo/parametros.py`. |
 
-## Cómo se genera cada distribución
-
-U es un número uniforme entre 0 y 1 que sale del generador congruencial.
-
-| Distribución | Parámetros | Método de generación |
-|---|---|---|
-| Uniforme | a = 2, b = 6 | directo: a + (b − a)·U |
-| Beta | α = 2, β = 5 | aceptación-rechazo, candidato uniforme en (0, 1), M = f(moda) = 2,4576 |
-| Erlang | k = 3, tasa = 0,5 | suma de k exponenciales (Transformada Inversa) |
-| Triangular | a = 1, c = 3, b = 8 | aceptación-rechazo, candidato uniforme en (a, b), M = 2 |
-| Exponencial | tasa = 0,2 | Transformada Inversa: −ln(1 − U)/tasa |
-| Gamma | forma = 2,5, escala = 2 | aceptación-rechazo, candidato exponencial con media = forma, M = 1,6587 |
-| Poisson | λ = 4 | Transformada Inversa discreta (búsqueda secuencial) |
-| Johnson SU | γ = −1, δ = 2, ξ = 0, λ = 1 | X = ξ + λ·sinh((Z − γ)/δ), con Z normal estándar |
-| Normal | μ = 50, σ = 10 | aceptación-rechazo para \|Z\| (candidato exponencial, M = √(2e/π)) y X = μ + σ·Z |
-
-La guía menciona una eficiencia teórica del 50 %: es la de la Triangular (M = 2). Cada una de las otras
-tiene su propio 1/M. El Johnson SU usa la misma normal que la Normal, por eso sus tasas son iguales.
-
-## Archivos que se generan
-
-| Archivo | Contenido |
-|---|---|
-| `resultados/medidas_python.csv` | n, candidatos, aceptados, media, varianza y desviación de cada distribución |
-| `resultados/histogramas_python.csv` | límites y frecuencia de cada intervalo de cada histograma |
-| `resultados/convergencia_python.csv` | error promedio de la media y de la varianza para N = 100, 500, 1000, 5000 y 10 000 (30 repeticiones), y el error esperado de la media |
-| `graficas/distribucion_<nombre>.png` (9) | histograma normalizado (frecuencia relativa en la Poisson), densidad o masa teórica y las medias teórica y experimental |
-| `graficas/tasas_aceptacion.png` | eficiencia experimental frente a la teórica 1/M, con la referencia del 50 % |
-| `graficas/convergencia_tamano.png` | error relativo frente al tamaño de la muestra, en escala logarítmica |
-
-## Observaciones
-
-- Cada distribución empieza con un generador nuevo y la misma semilla, así que cada una se puede repetir
-  sola y da los mismos números sin importar el orden en que se generen.
-- La varianza es la poblacional (se divide entre N).
-- En el estudio de convergencia, la repetición r usa la semilla + r · 1 000 003. El error esperado de la
-  media se calcula con 0,7979·σ/√N (0,7979 = √(2/π)), una aproximación válida para N grande.
+[Volver a la guía general del repositorio](../README.md).
